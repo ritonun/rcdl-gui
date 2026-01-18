@@ -5,7 +5,6 @@ from flask import (
     request,
     redirect,
     url_for,
-    send_file,
     abort,
 )
 
