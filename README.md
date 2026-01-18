@@ -1,14 +1,14 @@
 # rcdl gui
 
+## Dev
 Install:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install rcdl --pre
-pip install flask
+pip install -e .
 ```
 
 Run:
 ```bash
-python3 app.py
+python3 flaskr
 ```
