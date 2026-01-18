@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Video Manager</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        .controls { margin-top: 10px; }
+        .video-container { float: left; width: 40%; }
+        .info-container { float: left; width: 55%; margin-left: 5%; }
+        .clearfix { clear: both; }
+    </style>
+</head>
+<body>
+<h1>Video Manager</h1>
+
+<div class="video-container">
+    <video width="640" controls>
+        <source src="{{ url_for('video_file', post_id=media.post_id, filename=media.file_path) }}" type="video/mp4">
+    </video>
+</div>
+
+<div class="info-container">
+    <p><b>Post ID:</b> {{ media.post_id }}</p>
+    <p><b>Service:</b> {{ media.service }}</p>
+    <p><b>User:</b> {{ post.user }}</p>
+    <p><b>Duration:</b> {{ media.duration|format_seconds }}</p>
+    <p><b>Size:</b> {{ (media.file_size / (1024*1024))|round(1) }} MB</p>
+    <p><b>Status:</b> {{ media.status }}</p>
+    {% if media.post_id + media.url in previous_statuses %}
+        <p><b>Prev Status:</b> {{ previous_statuses[media.post_id + media.url] }}</p>
+    {% endif %}
+    <p><b>Path:</b> {{ media.file_path }}</p>
+</div>
+
+<div class="clearfix"></div>
+
+<div class="controls">
+    <form method="get" style="display:inline;">
+        <input type="hidden" name="idx" value="{{ idx - 1 }}">
+        <button type="submit" {% if idx==0 %}disabled{% endif %}>⏮ Prev</button>
+    </form>
+    <form method="get" style="display:inline;">
+        <input type="hidden" name="idx" value="{{ idx + 1 }}">
+        <button type="submit" {% if idx >= total-1 %}disabled{% endif %}>⏭ Next</button>
+    </form>
+    <form method="post" action="{{ url_for('apply_status', post_id=media.post_id, filename=media.url, status='TO_BE_DELETED') }}" style="display:inline;">
+        <input type="hidden" name="idx" value="{{ idx }}">
+        <button type="submit">Remove</button>
+    </form>
+    <form method="post" action="{{ url_for('revert_status', post_id=media.post_id, filename=media.url) }}" style="display:inline;">
+        <input type="hidden" name="idx" value="{{ idx }}">
+        <button type="submit">Revert Status</button>
+    </form>
+</div>
+
+<div class="controls">
+    <form method="post" action="{{ url_for('apply_status', post_id=media.post_id, filename=media.url, status=media.status) }}">
+        <input type="hidden" name="idx" value="{{ idx }}">
+        <select name="status">
+            {% for s in status_options %}
+                <option value="{{ s }}" {% if s==media.status %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Apply Status</button>
+    </form>
+</div>
+
+</body>
+</html>
